@@ -4,6 +4,9 @@
 #include "lib/sdl2w/Store.h"
 #include "lib/sdl2w/Window.h"
 #include "logger.h"
+#ifdef __vita__
+#include <SDL2/SDL_image.h>
+#endif
 #include <algorithm>
 #include <cstdlib>
 #include <ctime>
@@ -91,6 +94,16 @@ int main(int argc, char* argv[]) {
           return true;
         },
         [&]() {
+#ifdef __vita__
+          if (SDL_Surface* bezelSurf = IMG_Load("app0:assets/vita_bezel.png")) {
+            SDL_Texture* bezelTex = window.getDraw().createTexture(bezelSurf);
+            SDL_FreeSurface(bezelSurf);
+            if (bezelTex) {
+              store.storeTexture("__vita_bezel", bezelTex);
+              window.getDraw().setBezelTexture(bezelTex);
+            }
+          }
+#endif
           game->load();
           window.setSoundPct(33);
           window.setMusicPct(33);

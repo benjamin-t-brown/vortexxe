@@ -1,20 +1,18 @@
 #!/usr/bin/env bash
 #
-# Build the WASM version of VORTEXXE from MSYS2 bash.
+# Build the WASM version of VORTEXXE using CMake + Emscripten.
 #
 # Usage:
-#   ./scripts/wasm-build.sh          # full build (sdl2w + project)
-#   ./scripts/wasm-build.sh quick    # skip sdl2w rebuild
-#   ./scripts/wasm-build.sh clean    # clean and rebuild everything
+#   ./scripts/wasm-build.sh          # configure + build
+#   ./scripts/wasm-build.sh clean    # clean build/wasm and rebuild
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-SRC_DIR="$PROJECT_DIR/src"
 EMSDK_DIR="${EMSDK:-/c/progs/emsdk}"
 
-export PATH="$EMSDK_DIR:$EMSDK_DIR/upstream/emscripten:$PATH"
+export PATH="$EMSDK_DIR:$EMSDK_DIR/upstream/emscripten:/ucrt64/bin:/usr/bin:$PATH"
 export EMSDK="$EMSDK_DIR"
 export EM_CONFIG="C:/progs/emsdk/.emscripten"
 if [[ -d "/c/progs/emsdk/python" ]]; then
@@ -30,34 +28,12 @@ if [[ "$TEMP" == /tmp* ]] || [[ -z "$TEMP" ]]; then
   export TMP="$TEMP"
 fi
 
-echo "=== WASM Build for VORTEXXE ==="
-echo "Emscripten: $(em++ --version 2>&1 | head -1)"
-echo ""
-
-cd "$SRC_DIR"
+cd "$PROJECT_DIR"
 
 if [[ "$1" == "clean" ]]; then
-  echo "--- Cleaning ---"
-  make clean
-  echo ""
+  rm -rf "$PROJECT_DIR/build/wasm"
 fi
 
-if [[ "$1" != "quick" ]]; then
-  echo "--- Building sdl2w for WASM ---"
-  make sdl2w_wasm
-  echo ""
-fi
-
-echo "--- Building VORTEXXE for WASM ---"
-rm -f main.o LibHTML.o game/GameManager.o client/Render.o client/Ui.o client/ProgressBar.o lib/hiscore/hiscore.o
-make TARGET=wasm VORTEXXE -j8
-
-echo ""
-echo "--- Copying output to web/ ---"
-mv VORTEXXE.js "$PROJECT_DIR/web/"
-mv VORTEXXE.data "$PROJECT_DIR/web/"
-mv VORTEXXE.wasm "$PROJECT_DIR/web/"
-
-echo ""
-echo "=== Build complete ==="
-ls -la "$PROJECT_DIR/web/VORTEXXE."*
+cmake --preset wasm
+cmake --build --preset wasm
+ls -lh "$PROJECT_DIR/web/VORTEXXE."*

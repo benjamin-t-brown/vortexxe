@@ -35,3 +35,8 @@
 [New High Score!]{}
 [(A)]{}
 [(LT)]{}
+[Controls]{Imperia}
+[Turn]{Verte}
+[Thrust]{Impelle}
+[Shoot]{Iacere}
+[Next Weapon]{Armum Proximum}

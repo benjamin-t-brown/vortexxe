@@ -1,4 +1,5 @@
 #include "Ui.h"
+#include "LibHTML.h"
 #include "game/state.h"
 #include "game/utils/StructGauge.hpp"
 #include "lib/sdl2w/L10n.h"
@@ -273,6 +274,47 @@ void Ui::drawMenuUi(const State& state) {
                              .x = startingX + i * lineHeight,
                              .y = menuInstructionsDontShootTheseLayout.y + lineHeight,
                              .centered = true});
+    }
+  } else if (state.menuInd == 2) {
+    const auto& controls = libhtml::getControlHints();
+    const int titleY = WINDOW_HEIGHT / 2 - 125;
+    const int startY = WINDOW_HEIGHT / 2 - 68;
+    const int rowStep = 38;
+    const int labelX = WINDOW_WIDTH / 2 - 205;
+    const int valueX = WINDOW_WIDTH / 2 - 20;
+
+    draw.drawText(std::string(TRANSLATE("Controls")),
+                  {.fontName = "default",
+                   .fontSize = sdl2w::TEXT_SIZE_24,
+                   .x = WINDOW_WIDTH / 2,
+                   .y = titleY,
+                   .color = {255, 255, 0, 255},
+                   .centered = true});
+
+    const std::pair<std::string, std::string> rows[] = {
+        {std::string(TRANSLATE("Turn")), controls.turn},
+        {std::string(TRANSLATE("Thrust")), controls.thrust},
+        {std::string(TRANSLATE("Shoot")), controls.shoot},
+        {std::string(TRANSLATE("Shield")), controls.shield},
+        {std::string(TRANSLATE("Next Weapon")), controls.weapon},
+    };
+
+    for (int i = 0; i < 5; i++) {
+      const int y = startY + i * rowStep;
+      draw.drawText(rows[i].first + ":",
+                    {.fontName = "default",
+                     .fontSize = sdl2w::TEXT_SIZE_18,
+                     .x = labelX,
+                     .y = y,
+                     .color = {140, 210, 255, 255},
+                     .centered = false});
+      draw.drawText(rows[i].second,
+                    {.fontName = "default",
+                     .fontSize = sdl2w::TEXT_SIZE_18,
+                     .x = valueX,
+                     .y = y,
+                     .color = {255, 255, 255, 255},
+                     .centered = false});
     }
   }
 }

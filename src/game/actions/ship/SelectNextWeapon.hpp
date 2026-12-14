@@ -35,8 +35,6 @@ class SelectNextWeapon : public AbstractAction {
       }
     }
     state.ship.selectedGun = static_cast<ShipGunSelected>(nextSelectedGun);
-
-    enqueueAction(state, std::make_unique<actions::PlaySound>("score_add"), 0);
   }
 
 public:

@@ -12,7 +12,11 @@ protected:
     State& state = *statePtr;
 
     if (structTimerIsComplete(state.menuTimer)) {
-      state.menuInd = 1 - state.menuInd;
+#ifdef __vita__
+      state.menuInd = (state.menuInd + 1) % 2;
+#else
+      state.menuInd = (state.menuInd + 1) % 3;
+#endif
       structTimerStart(state.menuTimer);
     }
   }

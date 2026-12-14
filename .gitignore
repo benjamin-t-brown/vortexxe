@@ -17,7 +17,8 @@ output.log
 hiscore.txt
 node_modules
 
-# sdl2w build integration & Vita build output
+# sdl2w build integration & CMake build output
 sdl2w/
 src/lib/sdl2w/
+build/
 build-vita/

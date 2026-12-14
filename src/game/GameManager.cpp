@@ -59,6 +59,7 @@ void GameManager::start() {
 
   enqueueAction(state, std::make_unique<actions::SetInputMode>(MENU), 0);
 
+  libhtml::loadControlHintsFromHost();
   libhtml::notifyGameReady();
 }
 

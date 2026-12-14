@@ -57,7 +57,8 @@ EMCC_EXPORTED=\
  "_setKeyDown",\
  "_setKeyUp",\
  "_setKeyStatus",\
- "_sendEvent"\
+ "_sendEvent",\
+ "_setControlLabels"\
 ]'\
 -s EXPORTED_RUNTIME_METHODS=['ccall']
 

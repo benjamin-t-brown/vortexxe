@@ -1,6 +1,6 @@
 # VortexXE
 
-Deluxe version!
+Vortex DeluXE version!
 
 A fast-paced arcade twist on **Asteroids**, inspired by the classic Mac game [Maelstrom](https://www.libsdl.org/projects/Maelstrom/). Blast asteroids, dodge saucers and homing mines, collect powerups and weapon upgrades, and chase high scores across waves.
 

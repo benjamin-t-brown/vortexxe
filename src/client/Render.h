@@ -5,13 +5,15 @@
 
 namespace sdl2w {
 class Window;
+struct Sprite;
 }
 
 namespace program {
 class Render {
   sdl2w::Window& window;
   ui::Ui ui;
-  std::vector<int> background;;
+  std::vector<int> background;
+  const sdl2w::Sprite* starSprites[4] = {nullptr, nullptr, nullptr, nullptr};
 
   int headingToShipSpriteIndex(double heading) const;
 

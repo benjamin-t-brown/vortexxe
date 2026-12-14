@@ -57,7 +57,9 @@ void setLanguage(int argc, char* argv[]) {
 }
 
 int main(int argc, char* argv[]) {
-#ifndef __EMSCRIPTEN__
+#ifdef __vita__
+  Logger::setLogToFile(true, "ux0:data/VORTEXXE/output.log");
+#elif !defined(__EMSCRIPTEN__)
   Logger::setLogToFile(true);
 #endif
   logger::info("Start program");

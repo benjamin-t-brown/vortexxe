@@ -29,4 +29,4 @@ Sound,you_dummy,assets/you_dummy.wav
 Sound,star_get,assets/star_get.wav
 Sound,ahh,assets/ahh.wav
 Sound,alarm,assets/alarm.wav
-Music,vortex,assets/vortex.wav
+Music,vortex,assets/vortex.ogg

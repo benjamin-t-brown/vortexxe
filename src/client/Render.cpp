@@ -12,6 +12,10 @@ Render::Render(sdl2w::Window& windowA) : window(windowA), ui(windowA) {}
 
 void Render::setup() {
   ui.setup();
+  auto& store = window.getStore();
+  for (int i = 0; i < 4; i++) {
+    starSprites[i] = &store.getSprite("stars_" + std::to_string(i));
+  }
   int tileWidth = WINDOW_WIDTH / 32;
   int tileHeight = WINDOW_HEIGHT / 32;
   background.clear();
@@ -193,11 +197,10 @@ void Render::renderStars() {
   int tileWidth = WINDOW_WIDTH / 32;
   int tileHeight = WINDOW_HEIGHT / 32;
   auto& draw = window.getDraw();
-  auto& store = window.getStore();
   for (int i = 0; i < tileHeight; i++) {
     for (int j = 0; j < tileWidth; j++) {
       unsigned int ind = background[i * tileWidth + j];
-      draw.drawSprite(store.getSprite("stars_" + std::to_string(ind)),
+      draw.drawSprite(*starSprites[ind],
                       sdl2w::RenderableParams{
                           .scale = {1., 1.},
                           .x = j * 32 + 16,

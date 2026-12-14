@@ -3,8 +3,8 @@
 #include "game/actions/AbstractAction.h"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -22,49 +22,48 @@ protected:
 
     switch (type) {
     case EXTRA_LIFE: {
-      sdl2w::Window::setAnimationFromDefinition("heart", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("heart"); (*powerup.anim).start();
       break;
     }
     case POINTS_CANDY_SMALL:
     case POINTS_CANDY_MEDIUM:
     case SHIELD_RECHARGE:
     case ARMOR_UP: {
-      sdl2w::Window::setAnimationFromDefinition("candy", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("candy"); (*powerup.anim).start();
       break;
     }
     case GUN_LEVEL_UP:
     case GUN_SPREAD_FIRE:
     case GUN_LARGE:
     case GUN_RAPID_FIRE: {
-      sdl2w::Window::setAnimationFromDefinition("capsule", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("capsule"); (*powerup.anim).start();
       break;
     }
     case POINTS_STAR: {
-      sdl2w::Window::setAnimationFromDefinition("star", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("star"); (*powerup.anim).start();
       break;
     }
     case BONUS_SHOOTING_STAR: {
-      sdl2w::Window::setAnimationFromDefinition("shooting_star",
-                                                      *powerup.anim);
+      *powerup.anim = state.store->createAnimation("shooting_star"); (*powerup.anim).start();
       break;
     }
     case BONUS_MULTIPLIER_2: {
-      sdl2w::Window::setAnimationFromDefinition("bonus0", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("bonus0"); (*powerup.anim).start();
       nextR = 17;
       break;
     }
     case BONUS_MULTIPLIER_3: {
-      sdl2w::Window::setAnimationFromDefinition("bonus1", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("bonus1"); (*powerup.anim).start();
       nextR = 17;
       break;
     }
     case BONUS_MULTIPLIER_4: {
-      sdl2w::Window::setAnimationFromDefinition("bonus2", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("bonus2"); (*powerup.anim).start();
       nextR = 17;
       break;
     }
     case BONUS_MULTIPLIER_5: {
-      sdl2w::Window::setAnimationFromDefinition("bonus3", *powerup.anim);
+      *powerup.anim = state.store->createAnimation("bonus3"); (*powerup.anim).start();
       nextR = 17;
       break;
     }

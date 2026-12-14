@@ -4,8 +4,8 @@
 #include "game/physics.hpp"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -31,29 +31,29 @@ protected:
 
     switch (type) {
     case ASTEROID_EXPLOSION_BIG: {
-      sdl2w::Window::setAnimationFromDefinition("explosion", *p.anim);
+      *p.anim = state.store->createAnimation("explosion"); (*p.anim).start();
       break;
     }
     case ASTEROID_EXPLOSION_SMALL: {
-      sdl2w::Window::setAnimationFromDefinition("explosion2", *p.anim);
+      *p.anim = state.store->createAnimation("explosion2"); (*p.anim).start();
       break;
     }
     case PARTICLE_YES: {
-      sdl2w::Window::setAnimationFromDefinition("yes", *p.anim);
+      *p.anim = state.store->createAnimation("yes"); (*p.anim).start();
       break;
     }
     case PARTICLE_NO: {
-      sdl2w::Window::setAnimationFromDefinition("no", *p.anim);
+      *p.anim = state.store->createAnimation("no"); (*p.anim).start();
       break;
     }
     case PARTICLE_CAPSULE_EXPLOSION: {
-      sdl2w::Window::setAnimationFromDefinition("capsule_shatter", *p.anim);
+      *p.anim = state.store->createAnimation("capsule_shatter"); (*p.anim).start();
       break;
     }
     case PARTICLE_BOOST: {
       auto [nextVx, nextVy] = getVector(state.ship.heading.angle, 0.1);
       
-      sdl2w::Window::setAnimationFromDefinition("boost", *p.anim);
+      *p.anim = state.store->createAnimation("boost"); (*p.anim).start();
       auto [offsetX1, offsetY1] = getVector(state.ship.heading.angle - 18, 20.);
       p.physics.vx -= nextVx;
       p.physics.vy -= nextVy;
@@ -69,7 +69,7 @@ protected:
           }));
       AnimatedParticle& p2 = *state.particles.back();
 
-      sdl2w::Window::setAnimationFromDefinition("boost", *p2.anim);
+      *p2.anim = state.store->createAnimation("boost"); (*p2.anim).start();
       auto [offsetX2, offsetY2] = getVector(state.ship.heading.angle + 18, 20.);
       p2.physics.vx -= nextVx;
       p2.physics.vy -= nextVy;

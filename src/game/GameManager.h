@@ -2,7 +2,7 @@
 
 #include "client/Render.h"
 #include "game/actions/AbstractAction.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Window.h"
 #include "state.h"
 #include <memory>
 #include <string>

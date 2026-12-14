@@ -12,9 +12,6 @@ struct ProgressProps {
 };
 
 class ProgressBar {
-  SDL_Texture* bgRect = nullptr;
-  SDL_Texture* fgRect = nullptr;
-
   ProgressProps props;
 
 public:

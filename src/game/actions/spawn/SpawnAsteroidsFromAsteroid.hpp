@@ -2,9 +2,9 @@
 
 #include "game/actions/AbstractAction.h"
 #include "game/state.h"
-#include "lib/sdl2wrapper/Animation.h"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Animation.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 #include <memory>
 
 namespace program {
@@ -40,8 +40,7 @@ protected:
           .anim = std::make_unique<sdl2w::Animation>(),
       })));
       Asteroid& asteroid = *state.asteroids.back();
-      sdl2w::Window::setAnimationFromDefinition(nextAnimName,
-                                                      *asteroid.anim);
+      *asteroid.anim = state.store->createAnimation(nextAnimName); (*asteroid.anim).start();
       asteroid.anim->start();
 
       asteroid.physics.x = spawnPos.first;

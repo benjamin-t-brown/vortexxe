@@ -1,10 +1,13 @@
 #include "game/GameManager.h"
 #include "game/state.h"
-#include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Localization.h"
-#include "lib/sdl2wrapper/Store.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/L10n.h"
+#include "lib/sdl2w/Store.h"
+#include "lib/sdl2w/Window.h"
 #include "logger.h"
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
+#include <memory>
 
 void renderLoadingScreen(sdl2w::Window& window) {
   const std::vector<std::string> lines = {
@@ -18,17 +21,28 @@ void renderLoadingScreen(sdl2w::Window& window) {
       "^^^ ^^^^^^ _| ^^^^ ^^^  ^^^^^^ ^^^^^^ ",
       //
   };
-  auto windowWidth = window.renderWidth;
-  auto windowHeight = window.renderHeight;
-  const double x = (windowWidth / 2.f);
-  const double y = (windowHeight / 2.f);
-  window.setBackgroundColor({16, 30, 41});
-  window.setCurrentFont("monofonto", 16);
+  auto [windowWidth, windowHeight] = window.getRenderDims();
+  const int x = windowWidth / 2;
+  const int y = windowHeight / 2;
+  auto& draw = window.getDraw();
+  draw.setBackgroundColor({16, 30, 41, 255});
+  draw.clearScreen();
   for (int i = 0; i < static_cast<int>(lines.size()); i++) {
-    window.drawTextCentered(lines[i], x, y + i * 20 - 100, {244, 126, 27});
+    draw.drawText(lines[i],
+                  {.fontName = "monofonto",
+                   .fontSize = sdl2w::TEXT_SIZE_16,
+                   .x = x,
+                   .y = y + i * 20 - 100,
+                   .color = {244, 126, 27, 255},
+                   .centered = true});
   }
-  window.setCurrentFont("monofonto", 24);
-  window.drawTextCentered("Have fun!", x, y + 50, {255, 255, 255});
+  draw.drawText("Have fun!",
+                {.fontName = "monofonto",
+                 .fontSize = sdl2w::TEXT_SIZE_24,
+                 .x = x,
+                 .y = y + 50,
+                 .color = {255, 255, 255, 255},
+                 .centered = true});
 }
 
 void setLanguage(int argc, char* argv[]) {
@@ -49,57 +63,69 @@ int main(int argc, char* argv[]) {
   logger::info("Start program");
   srand(time(NULL));
   try {
-    sdl2w::Window window(
-        "VortexXe", program::WINDOW_WIDTH, program::WINDOW_HEIGHT, 25, 50);
-    window.setBackgroundColor({0, 0, 0});
+    sdl2w::Window::init();
+    sdl2w::Store store;
+    sdl2w::Window window(store,
+                         {.mode = sdl2w::DrawMode::GPU,
+                          .title = "VortexXe",
+                          .w = program::WINDOW_WIDTH,
+                          .h = program::WINDOW_HEIGHT,
+                          .x = 25,
+                          .y = 50,
+                          .renderW = program::WINDOW_WIDTH,
+                          .renderH = program::WINDOW_HEIGHT});
+    window.getDraw().setBackgroundColor({0, 0, 0, 255});
+    window.setInitTimeMax(1000);
+
+    store.loadAndStoreFont("monofonto", "assets/monofonto.ttf");
+    store.createFontAlias("default", "monofonto");
+
+    auto game = std::make_unique<program::GameManager>(window);
     auto& events = window.getEvents();
 
-    sdl2w::Store::createFont("monofonto", "assets/monofonto.ttf");
-    sdl2w::Store::createFont("default", "assets/monofonto.ttf");
-    window.setCurrentFont("default", 18);
+    window.startRenderLoop(
+        [&]() {
+          renderLoadingScreen(window);
+          return true;
+        },
+        [&]() {
+          game->load();
+          window.setSoundPct(33);
+          window.setMusicPct(33);
+          sdl2w::L10n::setEnabled(true);
+          sdl2w::L10n::init({"en", "la"});
+          setLanguage(argc, argv);
 
-#ifdef __EMSCRIPTEN__
-    renderLoadingScreen(window);
-#else
-    program::StructTimer loadingTimer = {1000, 0};
-    window.startRenderLoop([&]() {
-      renderLoadingScreen(window);
-      program::structTimerUpdate(loadingTimer, std::min(window.getDeltaTimeMs(), 100));
-      return !structTimerIsComplete(loadingTimer);
-    });
-#endif
+          events.setKeyboardEvent(
+              sdl2w::ON_KEY_PRESS,
+              [&](std::string_view key, int) { game->handleKeyPress(std::string(key)); });
 
-    program::GameManager game = program::GameManager(window);
-    game.load();
-    window.setVolume(33);
-    sdl2w::L10n::init();
-    setLanguage(argc, argv);
-
-    // sdl2w::Store::logSprites();
-
-    events.setKeyboardEvent("keypress",
-                            [&](const std::string& key) { game.handleKeyPress(key); });
-
-    logger::info("Start loop");
-    game.start();
-    window.startRenderLoop([&]() {
-      window.setBackgroundColor({70, 70, 70});
-      window.setCurrentFont("default", 18);
+          logger::info("Start loop");
+          game->start();
+        },
+        [&]() {
+          window.getDraw().setBackgroundColor({70, 70, 70, 255});
 
 #ifndef __EMSCRIPTEN__
-      if (events.isKeyPressed("Escape")) {
-        return false;
-      }
+          if (events.isKeyPressed("Escape")) {
+            return false;
+          }
 #endif
 
-      game.update(std::min(window.getDeltaTimeMs(), 100));
-      game.render();
-      return true;
-    });
+          game->update(std::min(window.getDeltaTime(), 100));
+          game->render();
+          return true;
+        });
 
+    game.reset();
+    store.clear();
+    sdl2w::Window::unInit();
   } catch (const std::string& e) {
     Logger().get(LogType::ERROR) << e << Logger::endl;
+  } catch (const std::exception& e) {
+    Logger().get(LogType::ERROR) << e.what() << Logger::endl;
   }
 
   logger::info("End program");
+  return 0;
 }

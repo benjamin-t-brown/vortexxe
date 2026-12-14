@@ -1,79 +1,51 @@
 EXE=VORTEXXE
+EXE_SUFFIX=
 
 MAIN_ALL=main.cpp
 
-CLIENT_LIB_CODE=\
-LibHTML.cpp
-
-SHARED_LIB_CODE=\
-lib/hiscore/hiscore.cpp\
-lib/sdl2wrapper/Animation.cpp\
-lib/sdl2wrapper/AssetLoader.cpp\
-lib/sdl2wrapper/Events.cpp\
-lib/sdl2wrapper/SDL2Includes.cpp\
-lib/sdl2wrapper/Sprite.cpp\
-lib/sdl2wrapper/Store.cpp\
-lib/sdl2wrapper/Window.cpp\
-lib/sdl2wrapper/Timer.cpp\
-lib/sdl2wrapper/Gauge.cpp\
-lib/sdl2wrapper/Transform.cpp\
-lib/sdl2wrapper/Logger.cpp\
-lib/sdl2wrapper/Localization.cpp
-
-CLIENT_NONLIB_CODE=\
+CODE=\
+LibHTML.cpp\
 game/GameManager.cpp\
 client/Render.cpp\
 client/Ui.cpp\
-client/ProgressBar.cpp\
+client/ProgressBar.cpp
 
-CLIENT_CODE=\
-$(CLIENT_LIB_CODE)\
-$(CLIENT_NONLIB_CODE)
+LIB_CODE=\
+lib/hiscore/hiscore.cpp
 
-SHARED_CODE=\
-$(SHARED_LIB_CODE)\
-$(SHARED_NONLIB_CODE)
+TARGET ?= native
 
-TEST_CODE=\
-
-TEST_CODE_UI=\
+SDL2W_REPO_URL = https://github.com/benjamin-t-brown/sdl2w.git
+SDL2W_DIR_NAME = ../sdl2w
+SDL2W_BUILD_OUTPUT_DIR = $(SDL2W_DIR_NAME)/sdl2w
 
 MAIN_ALL_OBJECT=$(MAIN_ALL:.cpp=.o)
+OBJECTS=$(CODE:.cpp=.o)
+LIB_OBJECTS=$(LIB_CODE:.cpp=.o)
 
-CLIENT_OBJECTS=$(CLIENT_CODE:.cpp=.o)
-SERVER_OBJECTS=$(SERVER_CODE:.cpp=.o)
-SHARED_OBJECTS=$(SHARED_CODE:.cpp=.o)
-TEST_OBJECTS=$(TEST_CODE:.cpp=.o)
-TEST_UI_OBJECTS=$(TEST_CODE_UI:.cpp=.o)
+DEPENDS := $(patsubst %.cpp,%.d,$(CODE)) main.d
+LIB_DEPENDS := $(patsubst %.cpp,%.d,$(LIB_CODE))
 
-CLIENT_DEPENDS := $(patsubst %.cpp,%.d,$(CLIENT_CODE))
-SERVER_DEPENDS := $(patsubst %.cpp,%.d,$(SERVER_CODE))
-SHARED_DEPENDS := $(patsubst %.cpp,%.d,$(SHARED_CODE))
-TEST_DEPENDS := $(patsubst %.cpp,%.d,$(TEST_CODE))
-TEST_UI_DEPENDS := $(patsubst %.cpp,%.d,$(TEST_CODE_UI))
+SDL2W_STAMP = $(SDL2W_DIR_NAME)/.source_ok
+SDL2W_LIB = lib/sdl2w/libsdl2w.a
 
-ALL_CLIENT_OBJECTS=$(CLIENT_OBJECTS) $(SHARED_OBJECTS)
-ALL_SERVER_OBJECTS=$(SERVER_OBJECTS) $(SHARED_OBJECTS)
-
-ALL_CLIENT_DEPENDS=$(CLIENT_DEPENDS) $(SHARED_DEPENDS)
-ALL_SERVER_DEPENDS=$(SERVER_DEPENDS) $(SHARED_DEPENDS)
-
-EMCC_LIBS_CLIENT=\
--Oz\
--flto\
+EMCC_SDL_PORTS=\
 -s USE_SDL=2\
 -s USE_SDL_IMAGE=2\
 -s USE_SDL_MIXER=2\
 -s SDL2_IMAGE_FORMATS='["png"]'\
 -s USE_SDL_TTF=2\
+-s USE_SDL_GFX=2
+
+EMCC_LIBS=\
+$(EMCC_SDL_PORTS)\
 -s ALLOW_MEMORY_GROWTH=1\
 -s SAFE_HEAP=0\
 -s ASSERTIONS=1\
 -s INITIAL_MEMORY=326565888\
 -s ENVIRONMENT=web\
--s JS_MATH=0\
--lidbfs.js\
--sNO_DISABLE_EXCEPTION_CATCHING
+-s DISABLE_EXCEPTION_CATCHING=0\
+-lidbfs.js
 
 EMCC_EXPORTED=\
 -s EXPORTED_FUNCTIONS='[\
@@ -83,82 +55,108 @@ EMCC_EXPORTED=\
  "_setVolume",\
  "_setKeyDown",\
  "_setKeyUp",\
- "_setKeyStatus"\
+ "_setKeyStatus",\
+ "_sendEvent"\
 ]'\
 -s EXPORTED_RUNTIME_METHODS=['ccall']
 
-FLAGS=-O1 -Wall -std=c++17 -I. -DSDL2WRAPPER_ENABLE_LOCALIZATION
-LINK_FLAGS=
+DEBUG = true
+LIBS += -Llib/sdl2w -lsdl2w
+INCLUDES += -I.
 
-ifeq ($(DEBUG),true)
-	FLAGS+=-g
-endif
-
-ifeq ($(OS),Windows_NT)
-	LIBS=-mconsole -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
-# If you get an 'lld error', remove the -fuse-ld=lld flag from the LINK_FLAGS variable
-# NOTE it may link much slower on Windows.
-# LINK_FLAGS+=-fuse-ld=lld 
+ifeq ($(TARGET),wasm)
+    FLAGS = -Wall -std=c++23 -Oz $(EMCC_SDL_PORTS)
+    LIBS += $(EMCC_LIBS) $(EMCC_EXPORTED) --preload-file assets
+    EXE_SUFFIX = .js
+    CXX = em++
 else
-	UNAME_S=$(shell uname -s)
-	ifeq ($(UNAME_S),Darwin)
-    LIBS=-L/opt/homebrew/lib -L/usr/local/lib -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
-		FLAGS+= -I/opt/homebrew/include -I/usr/local/include
-	else
-		LIBS=-lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
+    FLAGS = -O0 -Wall -std=c++23 -fno-omit-frame-pointer
+    ifndef CXX
+        CXX = g++
+    endif
+    ifeq ($(OS),Windows_NT)
+        LIBS += -mconsole -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lSDL2_gfx
+    else
+        UNAME_S := $(shell uname -s)
+        ifeq ($(UNAME_S),Darwin)
+            LIBS += -L/opt/homebrew/lib -L/usr/local/lib -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lSDL2_gfx
+            INCLUDES += -I/opt/homebrew/include -I/usr/local/include
+        else
+            LIBS += -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lSDL2_gfx
+        endif
+    endif
+    ifeq ($(DEBUG),true)
+        FLAGS += -g
     endif
 endif
 
-.PHONY: $(EXE) all
-$(EXE): $(CLIENT_OBJECTS) $(SERVER_OBJECTS) $(SHARED_OBJECTS) $(MAIN_ALL_OBJECT)
-	$(CXX) $(FLAGS) $(LINK_FLAGS) $(MAIN_ALL_OBJECT) $(CLIENT_OBJECTS) $(SERVER_OBJECTS) $(SHARED_OBJECTS) -o $(EXE) $(LIBS)
+.PHONY: all sdl2w sdl2w_rebuild sdl2w_wasm sdl2w_vita _copy_sdl2w_artifacts js vita run clean
 
-all: $(EXE)
+all: sdl2w
+	$(MAKE) $(EXE)
 
--include $(ALL_CLIENT_DEPENDS)
--include $(ALL_SERVER_DEPENDS)
+$(EXE): $(OBJECTS) $(LIB_OBJECTS) $(MAIN_ALL_OBJECT) $(SDL2W_LIB)
+	$(CXX) $(FLAGS) $(INCLUDES) $(MAIN_ALL_OBJECT) $(OBJECTS) $(LIB_OBJECTS) -o $(EXE)$(EXE_SUFFIX) $(LIBS)
+
+sdl2w: $(SDL2W_LIB)
+
+sdl2w_rebuild: $(SDL2W_STAMP)
+	$(MAKE) -C "$(SDL2W_DIR_NAME)/src" native
+	@$(MAKE) _copy_sdl2w_artifacts
+
+$(SDL2W_STAMP):
+	@if [ ! -d $(SDL2W_DIR_NAME) ]; then \
+		echo "Directory $(SDL2W_DIR_NAME) not found. Cloning $(SDL2W_REPO_URL) into $(SDL2W_DIR_NAME)..."; \
+		git clone -b main $(SDL2W_REPO_URL) $(SDL2W_DIR_NAME); \
+	else \
+		echo "Directory $(SDL2W_DIR_NAME) found. Assuming it is the sdl2w repository."; \
+	fi
+	@touch $@
+
+$(SDL2W_LIB): $(SDL2W_STAMP)
+	@echo "Building standard sdl2w library (running 'make native' in $(SDL2W_DIR_NAME)/src)...";
+	$(MAKE) -C "$(SDL2W_DIR_NAME)/src" native
+	@$(MAKE) _copy_sdl2w_artifacts
+
+sdl2w_wasm: $(SDL2W_STAMP)
+	@echo "Building sdl2w library for WebAssembly (running 'make wasm' in $(SDL2W_DIR_NAME)/src)...";
+	$(MAKE) -C "$(SDL2W_DIR_NAME)/src" wasm
+	@$(MAKE) _copy_sdl2w_artifacts
+
+sdl2w_vita: $(SDL2W_STAMP)
+	@echo "Building sdl2w library for PS Vita (running 'make vita' in $(SDL2W_DIR_NAME)/src)...";
+	$(MAKE) -C "$(SDL2W_DIR_NAME)/src" vita
+	@$(MAKE) _copy_sdl2w_artifacts
+
+_copy_sdl2w_artifacts:
+	@mkdir -p lib/sdl2w
+	@echo "Copying sdl2w artifacts from $(SDL2W_BUILD_OUTPUT_DIR) to lib/sdl2w..."
+	@cp -f $(SDL2W_BUILD_OUTPUT_DIR)/lib/libsdl2w.a lib/sdl2w/
+	@cp -f $(SDL2W_BUILD_OUTPUT_DIR)/include/*.h lib/sdl2w/
+
+-include $(DEPENDS)
+-include $(LIB_DEPENDS)
 
 %.o: %.cpp
-	$(CXX) $(FLAGS) -MMD -MP -c $< -o $@
+	$(CXX) $(FLAGS) $(INCLUDES) -MMD -MP -c $< -o $@
 
 run:
 	./$(EXE)
 
-temp:
-	mkdir -p .build
+js: sdl2w_wasm
+	rm -f $(OBJECTS) $(LIB_OBJECTS) $(MAIN_ALL_OBJECT)
+	$(MAKE) TARGET=wasm $(EXE)
+	mv $(EXE).js ../web/
+	mv $(EXE).data ../web/
+	mv $(EXE).wasm ../web/
 
-js: temp
-	rm -rf dist
-	em++ -I. -std=c++17 $(MAIN_ALL) $(CLIENT_CODE) $(SERVER_CODE) $(SHARED_CODE) $(EMCC_LIBS_CLIENT) $(EMCC_EXPORTED) --preload-file assets -o .build/$(EXE).js
-	mkdir -p dist
-	mv -v .build/* ../web
-	rm -fd .build
-
-# This is intended to be used from within the miyooa30-toolchain docker container
-miyooa30:
-	rm -rf dist
-	$(CXX) -DMIYOOA30 -O3 -I. -std=c++17 -Wall -Wno-psabi $$SDL_INCLUDE -o $(EXE) $$MARCH $$SDL_LIBS $$SDL_LIB_PATHS -Wl,-verbose $(MAIN_ALL) $(CLIENT_CODE) $(SERVER_CODE) $(SHARED_CODE)
-	mkdir -p dist/assets
-	cp -v $(EXE) dist
-	cp -r assets/*.png dist/assets
-	cp -r assets/*.ttf dist/assets
-	cp -r assets/*.wav dist/assets
-	cp -r assets/*.txt dist/assets
+vita: sdl2w_vita
+	cmake -S . -B ../build-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$${VITASDK:-C:/progs/vitasdk}/share/vita.toolchain.cmake
+	cmake --build ../build-vita
 
 clean:
-	rm -f $(CLIENT_OBJECTS) $(SERVER_OBJECTS) $(SHARED_OBJECTS) $(MAIN_ALL_OBJECT)
-	rm -f $(CLIENT_DEPENDS) $(SERVER_DEPENDS) $(SHARED_DEPENDS)
-	rm -f precompiled.h.gch
-	rm -f $(EXE) $(EXE).exe
-	rm -fd .build
-	rm -rf dist
-	rm -rf main.d
-
-clean_nonlib:
-	rm -f $(CLIENT_NONLIB_CODE:.cpp=.o) $(SERVER_NOLIB_CODE:.cpp=.o) $(SHARED_NONLIB_CODE:.cpp=.o) $(MAIN_ALL_OBJECT)
-	rm -f $(CLIENT_NONLIB_CODE:.cpp=.d) $(SERVER_NOLIB_CODE:.cpp=.d) $(SHARED_NONLIB_CODE:.cpp=.d)
-	rm -f precompiled.h.gch
-	rm -f $(EXE) $(EXE).exe
-	rm -fd .build
-	rm -rf dist
-	rm -rf main.d
+	rm -f $(OBJECTS) $(LIB_OBJECTS) $(MAIN_ALL_OBJECT)
+	rm -f $(DEPENDS) $(LIB_DEPENDS)
+	rm -f $(EXE) $(EXE).exe $(EXE).js $(EXE).wasm $(EXE).data
+	rm -rf main.d .build lib/sdl2w ../build-vita
+	rm -rf $(SDL2W_BUILD_OUTPUT_DIR) $(SDL2W_DIR_NAME)/src/build/ $(SDL2W_STAMP)

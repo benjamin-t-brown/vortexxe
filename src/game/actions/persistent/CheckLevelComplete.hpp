@@ -7,7 +7,7 @@
 #include "game/actions/ship/SetBonusAfterMultiplier.hpp"
 #include "game/actions/spawn/SpawnTextParticle.hpp"
 #include "game/state.h"
-#include "lib/sdl2wrapper/Localization.h"
+#include "lib/sdl2w/L10n.h"
 #include <memory>
 
 namespace program {
@@ -81,8 +81,7 @@ protected:
             enqueueAction(
                 state,
                 std::make_unique<actions::SpawnTextParticle>(
-                    "+1000 " + sdl2w::L10n::trans(
-                                   LOCSTR("Efficiency Bonus")),
+                    "+1000 " + std::string(TRANSLATE("Efficiency Bonus")),
                     SDL_Color{100, 100, 255, 255},
                     std::make_pair(WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 + 100)),
                 0);

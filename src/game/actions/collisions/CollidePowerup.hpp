@@ -8,7 +8,7 @@
 #include "game/actions/ui/PlaySound.hpp"
 #include "game/state.h"
 #include "game/utils/StructGauge.hpp"
-#include "lib/sdl2wrapper/Localization.h"
+#include "lib/sdl2w/L10n.h"
 
 namespace program {
 namespace actions {
@@ -59,7 +59,7 @@ class CollidePowerup : public AbstractAction {
         state.bonus += 1000;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+1000 " + sdl2w::L10n::trans(LOCSTR("Bonus")),
+                          "+1000 " + std::string(TRANSLATE("Bonus")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -70,7 +70,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 2;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "2x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "2x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -81,7 +81,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 3;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "3x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "3x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -92,7 +92,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 4;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "4x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "4x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -103,7 +103,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 5;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "5x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "5x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -118,7 +118,7 @@ class CollidePowerup : public AbstractAction {
         state.lives++;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+" + sdl2w::L10n::trans(LOCSTR("Life")),
+                          "+" + std::string(TRANSLATE("Life")),
                           SDL_Color{255, 255, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -128,7 +128,7 @@ class CollidePowerup : public AbstractAction {
         state.ship.armorCount++;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+" + sdl2w::L10n::trans(LOCSTR("Armor")),
+                          "+" + std::string(TRANSLATE("Armor")),
                           SDL_Color{255, 255, 34, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -139,7 +139,7 @@ class CollidePowerup : public AbstractAction {
         structGaugeSetEmpty(state.ship.shieldGauge);
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+" + sdl2w::L10n::trans(LOCSTR("Shield")),
+                          "+" + std::string(TRANSLATE("Shield")),
                           SDL_Color{65, 63, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -172,7 +172,7 @@ class CollidePowerup : public AbstractAction {
         state.ship.burstCount++;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+" + sdl2w::L10n::trans(LOCSTR("Gun")),
+                          "+" + std::string(TRANSLATE("Gun")),
                           SDL_Color{255, 255, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -183,7 +183,7 @@ class CollidePowerup : public AbstractAction {
         state.ship.numBigShots += 75;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+75 " + sdl2w::L10n::trans(LOCSTR("Big Gun")),
+                          "+75 " + std::string(TRANSLATE("Big Gun")),
                           SDL_Color{255, 100, 100, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -198,7 +198,7 @@ class CollidePowerup : public AbstractAction {
         state.ship.numRapidShots += 300;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+300 " + sdl2w::L10n::trans(LOCSTR("Rapid Gun")),
+                          "+300 " + std::string(TRANSLATE("Rapid Gun")),
                           SDL_Color{255, 100, 100, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -213,7 +213,7 @@ class CollidePowerup : public AbstractAction {
         state.ship.numSpreadShots += 50;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+50 " + sdl2w::L10n::trans(LOCSTR("Spread Gun")),
+                          "+50 " + std::string(TRANSLATE("Spread Gun")),
                           SDL_Color{255, 100, 100, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -239,7 +239,7 @@ class CollidePowerup : public AbstractAction {
         state.bonus += 1000;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "+1000 " + sdl2w::L10n::trans(LOCSTR("Bonus")),
+                          "+1000 " + std::string(TRANSLATE("Bonus")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -250,7 +250,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 2;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "2x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "2x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -261,7 +261,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 3;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "3x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "3x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -272,7 +272,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 4;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "4x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "4x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);
@@ -283,7 +283,7 @@ class CollidePowerup : public AbstractAction {
         state.bonusMult *= 5;
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          "5x " + sdl2w::L10n::trans(LOCSTR("Bonus Multiply")),
+                          "5x " + std::string(TRANSLATE("Bonus Multiply")),
                           SDL_Color{100, 100, 255, 255},
                           std::make_pair(powerup.physics.x, powerup.physics.y)),
                       0);

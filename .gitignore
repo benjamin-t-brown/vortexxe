@@ -16,3 +16,8 @@ output.log
 *.ini
 hiscore.txt
 node_modules
+
+# sdl2w build integration & Vita build output
+sdl2w/
+src/lib/sdl2w/
+build-vita/

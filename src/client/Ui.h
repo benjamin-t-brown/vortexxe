@@ -3,7 +3,7 @@
 #include "client/ProgressBar.h"
 #include "client/UiComponentDef.h"
 #include "game/state.h"
-#include "lib/sdl2wrapper/Animation.h"
+#include "lib/sdl2w/Animation.h"
 
 namespace sdl2w {
 class Window;
@@ -34,8 +34,6 @@ class Ui {
   LayoutProps menuLastScoreTextLayout;
   LayoutProps menuInstructionsShootTheseLayout;
   LayoutProps menuInstructionsDontShootTheseLayout;
-
-  SDL_Texture* bgRect;
 
 public:
   Ui(sdl2w::Window& window);

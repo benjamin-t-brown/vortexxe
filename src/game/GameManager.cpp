@@ -15,19 +15,23 @@
 #include "game/state.h"
 #include "game/utils/StructGauge.hpp"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/AssetLoader.h"
+#include "lib/sdl2w/AssetLoader.h"
+#include "lib/sdl2w/Window.h"
 #include "physics.hpp"
 #include <memory>
 
 namespace program {
-GameManager::GameManager(sdl2w::Window& windowA) : window(windowA), r(windowA) {}
+GameManager::GameManager(sdl2w::Window& windowA) : window(windowA), r(windowA) {
+  state.store = &window.getStore();
+}
 
 GameManager::~GameManager() {}
 
 void GameManager::load() {
-  sdl2w::loadAssetsFromFile("sprite", "assets/resSprites.txt");
-  sdl2w::loadAssetsFromFile("sound", "assets/resSounds.txt");
-  sdl2w::loadAssetsFromFile("animation", "assets/resAnims.txt");
+  sdl2w::AssetLoader loader(window.getDraw(), window.getStore());
+  loader.loadAssetsFromFile(sdl2w::DEPRECATED_ASSET_TYPE_SPRITE, "assets/resSprites.txt");
+  loader.loadAssetsFromFile(sdl2w::DEPRECATED_ASSET_TYPE_SOUND, "assets/resSounds.txt");
+  loader.loadAssetsFromFile(sdl2w::DEPRECATED_ASSET_TYPE_ANIMATION, "assets/resAnims.txt");
   auto hiscores = hiscore::getHighScores();
   if (hiscores.size()) {
     state.highScore = hiscores[0].score;
@@ -46,9 +50,9 @@ void GameManager::start() {
   persistentActions.push_back(
       std::unique_ptr<actions::AbstractAction>(new actions::FlipMenu()));
 
-  window.setAnimationFromDefinition("player_shield", state.ship.shieldAnim);
+  state.ship.shieldAnim = window.getStore().createAnimation("player_shield");
   state.ship.shieldAnim.start();
-  window.setAnimationFromDefinition("player_invincible", state.ship.invincibleAnim);
+  state.ship.invincibleAnim = window.getStore().createAnimation("player_invincible");
   state.ship.invincibleAnim.start();
 
   r.setup();

@@ -3,8 +3,8 @@
 #include "game/actions/AbstractAction.h"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -18,7 +18,7 @@ protected:
     })));
     Saucer& saucer = *state.saucers.back();
 
-    sdl2w::Window::setAnimationFromDefinition("enemy_ship", *saucer.anim);
+    *saucer.anim = state.store->createAnimation("enemy_ship"); (*saucer.anim).start();
     saucer.anim->start();
 
     saucer.physics.x = pos.first;

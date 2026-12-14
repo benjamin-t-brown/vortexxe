@@ -3,8 +3,8 @@
 #include "game/actions/AbstractAction.h"
 #include "game/actions/ui/PlaySound.hpp"
 #include "game/state.h"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -18,7 +18,7 @@ protected:
     })));
     HomingMine& homingMine = *state.homingMines.back();
 
-    sdl2w::Window::setAnimationFromDefinition("mine", *homingMine.anim);
+    *homingMine.anim = state.store->createAnimation("mine"); (*homingMine.anim).start();
     homingMine.anim->start();
 
     homingMine.physics.x = pos.first;

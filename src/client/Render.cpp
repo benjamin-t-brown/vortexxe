@@ -1,8 +1,9 @@
 #include "Render.h"
 #include "game/state.h"
 #include "game/utils/StructGauge.hpp"
-#include "lib/sdl2wrapper/Localization.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/L10n.h"
+#include "lib/sdl2w/Window.h"
+#include <algorithm>
 #include <sstream>
 
 namespace program {
@@ -13,30 +14,34 @@ void Render::setup() {
   ui.setup();
   int tileWidth = WINDOW_WIDTH / 32;
   int tileHeight = WINDOW_HEIGHT / 32;
-  int ctr = 0;
+  background.clear();
   for (int i = 0; i < tileHeight; i++) {
     for (int j = 0; j < tileWidth; j++) {
-      ctr++;
       background.push_back((rand()) % 4);
     }
   }
 }
 
 void Render::renderUi(const State& state) {
+  auto& draw = window.getDraw();
   if (state.inputState == InputState::PRE_LEVEL) {
-    window.setCurrentFont("default", 18);
-    window.drawTextCentered(sdl2w::L10n::trans(LOCSTR("Press to start")),
-                            WINDOW_WIDTH / 2,
-                            WINDOW_HEIGHT / 2 - 64,
-                            {255, 255, 255});
+    draw.drawText(std::string(TRANSLATE("Press to start")),
+                  {.fontName = "default",
+                   .fontSize = sdl2w::TEXT_SIZE_18,
+                   .x = WINDOW_WIDTH / 2,
+                   .y = WINDOW_HEIGHT / 2 - 64,
+                   .color = {255, 255, 255, 255},
+                   .centered = true});
   }
 
   if (state.inputState == InputState::POST_LEVEL_WAITING_FOR_END_TRANSITION) {
-    window.setCurrentFont("default", 18);
-    window.drawTextCentered(sdl2w::L10n::trans(LOCSTR("Level completed")),
-                            WINDOW_WIDTH / 2,
-                            WINDOW_HEIGHT / 2,
-                            {0, 255, 0});
+    draw.drawText(std::string(TRANSLATE("Level completed")),
+                  {.fontName = "default",
+                   .fontSize = sdl2w::TEXT_SIZE_18,
+                   .x = WINDOW_WIDTH / 2,
+                   .y = WINDOW_HEIGHT / 2,
+                   .color = {0, 255, 0, 255},
+                   .centered = true});
   }
 
   if (state.inputState == InputState::POST_LEVEL_WAITING_FOR_SCORE_TO_SHOW ||
@@ -54,11 +59,7 @@ void Render::renderUi(const State& state) {
 
   if (!structGaugeIsEmpty(state.fadeGauge)) {
     Uint8 alpha = static_cast<Uint8>(255. * structGaugeGetPct(state.fadeGauge));
-    static SDL_Texture* bgRect = window.getStaticColorTexture(
-        WINDOW_WIDTH, WINDOW_HEIGHT, {0, 0, 0, 255});
-    window.globalAlpha = alpha;
-    window.drawTexture(bgRect, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, false);
-    window.globalAlpha = 255;
+    draw.drawRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, {0, 0, 0, alpha});
   }
 
   if (state.inputState == InputState::LEVEL ||
@@ -84,53 +85,58 @@ int Render::headingToShipSpriteIndex(double heading) const {
 }
 
 void Render::renderAsteroid(Asteroid& asteroid) {
-  window.drawAnimation(*asteroid.anim,
-                       asteroid.physics.x,
-                       asteroid.physics.y,
-                       true,
-                       true,
-                       0.,
-                       {1., 1.});
+  asteroid.anim->update(std::min(window.getDeltaTime(), 100));
+  window.getDraw().drawAnimation(
+      *asteroid.anim,
+      sdl2w::RenderableParams{
+          .scale = {1., 1.},
+          .x = static_cast<int>(asteroid.physics.x),
+          .y = static_cast<int>(asteroid.physics.y),
+          .centered = true});
 }
 
 void Render::renderSaucer(Saucer& saucer) {
-  window.drawAnimation(*saucer.anim,
-                       saucer.physics.x,
-                       saucer.physics.y,
-                       true,
-                       true,
-                       0.,
-                       {1., 1.});
+  saucer.anim->update(std::min(window.getDeltaTime(), 100));
+  window.getDraw().drawAnimation(
+      *saucer.anim,
+      sdl2w::RenderableParams{
+          .scale = {1., 1.},
+          .x = static_cast<int>(saucer.physics.x),
+          .y = static_cast<int>(saucer.physics.y),
+          .centered = true});
 }
 
 void Render::renderHomingMine(HomingMine& homingMine) {
-  window.drawAnimation(*homingMine.anim,
-                       homingMine.physics.x,
-                       homingMine.physics.y,
-                       true,
-                       true,
-                       0.,
-                       {1., 1.});
+  homingMine.anim->update(std::min(window.getDeltaTime(), 100));
+  window.getDraw().drawAnimation(
+      *homingMine.anim,
+      sdl2w::RenderableParams{
+          .scale = {1., 1.},
+          .x = static_cast<int>(homingMine.physics.x),
+          .y = static_cast<int>(homingMine.physics.y),
+          .centered = true});
 }
 
 void Render::renderBullet(Bullet& bullet) {
-  window.drawAnimation(*bullet.anim,
-                       bullet.physics.x,
-                       bullet.physics.y,
-                       true,
-                       true,
-                       0.,
-                       {1., 1.});
+  bullet.anim->update(std::min(window.getDeltaTime(), 100));
+  window.getDraw().drawAnimation(
+      *bullet.anim,
+      sdl2w::RenderableParams{
+          .scale = {1., 1.},
+          .x = static_cast<int>(bullet.physics.x),
+          .y = static_cast<int>(bullet.physics.y),
+          .centered = true});
 }
 
 void Render::renderPowerup(Powerup& powerup) {
-  window.drawAnimation(*powerup.anim,
-                       powerup.physics.x,
-                       powerup.physics.y,
-                       true,
-                       true,
-                       0.,
-                       {1., 1.});
+  powerup.anim->update(std::min(window.getDeltaTime(), 100));
+  window.getDraw().drawAnimation(
+      *powerup.anim,
+      sdl2w::RenderableParams{
+          .scale = {1., 1.},
+          .x = static_cast<int>(powerup.physics.x),
+          .y = static_cast<int>(powerup.physics.y),
+          .centered = true});
 }
 
 void Render::renderShip(Ship& ship) {
@@ -143,44 +149,60 @@ void Render::renderShip(Ship& ship) {
     }
     ss << "_" << headingToShipSpriteIndex(ship.heading.angle + 5);
 
-    window.drawSprite(
-        ss.str(), ship.physics.x, ship.physics.y, true, 0., {1., 1.});
+    auto& draw = window.getDraw();
+    draw.drawSprite(window.getStore().getSprite(ss.str()),
+                    sdl2w::RenderableParams{
+                        .scale = {1., 1.},
+                        .x = static_cast<int>(ship.physics.x),
+                        .y = static_cast<int>(ship.physics.y),
+                        .centered = true});
     if (ship.isShielded) {
-      window.drawAnimation(ship.shieldAnim,
-                           ship.physics.x,
-                           ship.physics.y,
-                           true,
-                           true,
-                           0.,
-                           {1., 1.});
+      ship.shieldAnim.update(std::min(window.getDeltaTime(), 100));
+      draw.drawAnimation(ship.shieldAnim,
+                         sdl2w::RenderableParams{
+                             .scale = {1., 1.},
+                             .x = static_cast<int>(ship.physics.x),
+                             .y = static_cast<int>(ship.physics.y),
+                             .centered = true});
     }
   }
 }
 
 void Render::renderAnimatedParticle(AnimatedParticle& particle) {
+  auto& draw = window.getDraw();
   if (particle.text.size()) {
-    window.setCurrentFont("default", 18);
-    window.drawTextCentered(
-        particle.text, particle.physics.x, particle.physics.y, particle.color);
+    draw.drawText(particle.text,
+                  {.fontName = "default",
+                   .fontSize = sdl2w::TEXT_SIZE_18,
+                   .x = static_cast<int>(particle.physics.x),
+                   .y = static_cast<int>(particle.physics.y),
+                   .color = particle.color,
+                   .centered = true});
   } else {
-    window.drawAnimation(*particle.anim,
-                         particle.physics.x,
-                         particle.physics.y,
-                         true,
-                         true,
-                         0.,
-                         {1., 1.});
+    particle.anim->update(std::min(window.getDeltaTime(), 100));
+    draw.drawAnimation(*particle.anim,
+                       sdl2w::RenderableParams{
+                           .scale = {1., 1.},
+                           .x = static_cast<int>(particle.physics.x),
+                           .y = static_cast<int>(particle.physics.y),
+                           .centered = true});
   }
 }
 
 void Render::renderStars() {
   int tileWidth = WINDOW_WIDTH / 32;
   int tileHeight = WINDOW_HEIGHT / 32;
+  auto& draw = window.getDraw();
+  auto& store = window.getStore();
   for (int i = 0; i < tileHeight; i++) {
     for (int j = 0; j < tileWidth; j++) {
       unsigned int ind = background[i * tileWidth + j];
-      window.drawSprite(
-          "stars_" + std::to_string(ind), j * 32 + 16, i * 32 + 16, true);
+      draw.drawSprite(store.getSprite("stars_" + std::to_string(ind)),
+                      sdl2w::RenderableParams{
+                          .scale = {1., 1.},
+                          .x = j * 32 + 16,
+                          .y = i * 32 + 16,
+                          .centered = true});
     }
   }
 }

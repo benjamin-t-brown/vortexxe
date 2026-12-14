@@ -1,6 +1,6 @@
 #pragma once
 
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Window.h"
 
 struct SDL_Texture;
 

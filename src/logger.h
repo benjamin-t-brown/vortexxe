@@ -1,6 +1,6 @@
 #pragma once
 
-#include "lib/sdl2wrapper/Logger.h"
+#include "lib/sdl2w/Logger.h"
 #include <sstream>
 #include <stdarg.h>
 

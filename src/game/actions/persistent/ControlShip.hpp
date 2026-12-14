@@ -7,7 +7,7 @@
 #include "game/physics.hpp"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Events.h"
+#include "lib/sdl2w/Events.h"
 #include <memory>
 
 namespace program {

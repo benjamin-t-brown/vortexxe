@@ -3,8 +3,8 @@
 #include "game/actions/AbstractAction.h"
 #include "game/physics.hpp"
 #include "game/state.h"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -56,8 +56,7 @@ protected:
       state.asteroids.push_back(std::unique_ptr<Asteroid>(
           new Asteroid{.anim = std::make_unique<sdl2w::Animation>()}));
       Asteroid& asteroid = *state.asteroids.back();
-      sdl2w::Window::setAnimationFromDefinition("asteroid_metal",
-                                                      *asteroid.anim);
+      *asteroid.anim = state.store->createAnimation("asteroid_metal"); (*asteroid.anim).start();
       asteroid.anim->start();
       asteroid.type = AsteroidType::METAL;
       setupAsteroid(asteroid);
@@ -69,8 +68,7 @@ protected:
       state.asteroids.push_back(std::unique_ptr<Asteroid>(
           new Asteroid{.anim = std::make_unique<sdl2w::Animation>()}));
       Asteroid& asteroid = *state.asteroids.back();
-      sdl2w::Window::setAnimationFromDefinition("asteroid_large",
-                                                      *asteroid.anim);
+      *asteroid.anim = state.store->createAnimation("asteroid_large"); (*asteroid.anim).start();
       asteroid.anim->start();
       asteroid.type = AsteroidType::LARGE;
       setupAsteroid(asteroid);

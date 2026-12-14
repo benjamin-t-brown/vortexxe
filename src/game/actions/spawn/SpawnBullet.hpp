@@ -5,8 +5,8 @@
 #include "game/physics.hpp"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Events.h"
-#include "lib/sdl2wrapper/Window.h"
+#include "lib/sdl2w/Events.h"
+#include "lib/sdl2w/Window.h"
 
 namespace program {
 namespace actions {
@@ -25,20 +25,17 @@ protected:
 
     switch (type) {
     case BULLET_SHIP: {
-      sdl2w::Window::setAnimationFromDefinition("player_bullet",
-                                                      *bullet.anim);
+      *bullet.anim = state.store->createAnimation("player_bullet"); (*bullet.anim).start();
       break;
     }
     case BULLET_SHIP_LARGE: {
-      sdl2w::Window::setAnimationFromDefinition("player_bullet_big",
-                                                      *bullet.anim);
+      *bullet.anim = state.store->createAnimation("player_bullet_big"); (*bullet.anim).start();
       nextR = 9;
       soundName = "vortex_lazer_big";
       break;
     }
     case BULLET_SAUCER: {
-      sdl2w::Window::setAnimationFromDefinition("enemy_bullet",
-                                                      *bullet.anim);
+      *bullet.anim = state.store->createAnimation("enemy_bullet"); (*bullet.anim).start();
       break;
     }
     default:

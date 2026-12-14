@@ -9,7 +9,7 @@
 #include "game/actions/ui/PlaySound.hpp"
 #include "game/state.h"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Localization.h"
+#include "lib/sdl2w/L10n.h"
 
 namespace program {
 namespace actions {
@@ -53,7 +53,7 @@ class SetInputMode : public AbstractAction {
         enqueueAction(state, std::make_unique<actions::PlaySound>("ilikeurbeard"), 1000);
         enqueueAction(state,
                       std::make_unique<actions::SpawnTextParticle>(
-                          sdl2w::L10n::trans(LOCSTR("New High Score!")),
+                          std::string(TRANSLATE("New High Score!")),
                           SDL_Color{255, 255, 255, 255},
                           std::make_pair(WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 + 100)),
                       0);

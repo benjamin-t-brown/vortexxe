@@ -8,7 +8,8 @@
 #include "game/actions/AbstractAction.h"
 #include "game/utils/StructGauge.hpp"
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Animation.h"
+#include "lib/sdl2w/Animation.h"
+#include "lib/sdl2w/Store.h"
 #include <memory>
 #include <vector>
 
@@ -148,6 +149,7 @@ enum InputState {
 };
 
 struct State {
+  sdl2w::Store* store = nullptr;
   std::vector<std::unique_ptr<Asteroid>> asteroids;
   std::vector<std::unique_ptr<Saucer>> saucers;
   std::vector<std::unique_ptr<HomingMine>> homingMines;

@@ -1,11 +1,19 @@
 #include "hiscore.h"
-#include "lib/sdl2wrapper/AssetLoader.h"
-#include "lib/sdl2wrapper/Logger.h"
+#include "lib/sdl2w/AssetLoader.h"
+#include "lib/sdl2w/Logger.h"
 #include <sstream>
+
+#ifdef __vita__
+#include <psp2/io/stat.h>
+#endif
 
 namespace hiscore {
 bool isLoaded = false;
+#ifdef __vita__
+std::string hiscorePath = "ux0:data/VORTEXXE/hiscore.txt";
+#else
 std::string hiscorePath = "hiscore.txt";
+#endif
 std::vector<HiscoreRow> hiscores;
 
 std::vector<HiscoreRow> parseHiscoreText(const std::string& hiscoreText) {
@@ -50,6 +58,9 @@ void saveHighScores(const std::vector<HiscoreRow>& hiscoresA) {
   // TODO local storage
 #ifdef __EMSCRIPTEN__
   return;
+#endif
+#ifdef __vita__
+  sceIoMkdir("ux0:data/VORTEXXE", 0777);
 #endif
   std::string content = "";
   for (auto& score : hiscoresA) {

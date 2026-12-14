@@ -15,7 +15,7 @@
 // added to the queue after all currently-executing actions.
 
 #include "game/utils/StructTimer.hpp"
-#include "lib/sdl2wrapper/Logger.h"
+#include "lib/sdl2w/Logger.h"
 #include "logger.h"
 #include <memory>
 #ifdef __GNUG__
